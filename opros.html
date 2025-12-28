@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Глобальные опросы</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.2rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 8px 16px;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 150px);
+            padding: 40px 0;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .description {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            color: #555;
+        }
+        
+        /* Стили для формы создания опроса */
+        .poll-form {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #6a11cb;
+        }
+        
+        .option-input {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .option-input input {
+            flex-grow: 1;
+            margin-right: 10px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #8e9eab 0%, #eef2f3 100%);
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 5px 15px rgba(142, 158, 171, 0.3);
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+        
+        /* Стили для списка опросов */
+        .polls-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        .poll-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .poll-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .poll-header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 20px;
+        }
+        
+        .poll-title {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+        
+        .poll-author {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .poll-body {
+            padding: 20px;
+        }
+        
+        .poll-question {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .poll-options {
+            margin-bottom: 20px;
+        }
+        
+        .poll-option {
+            padding: 12px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .poll-option:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .poll-option.selected {
+            background-color: #e3f2fd;
+            border-color: #6a11cb;
+        }
+        
+        .poll-footer {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .poll-votes {
+            font-weight: 600;
+            color: #6a11cb;
+        }
+        
+        /* Стили для статистики */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #6a11cb;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1.2rem;
+            color: #555;
+        }
+        
+        /* Стили для результатов */
+        .results-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .result-item {
+            margin-bottom: 20px;
+        }
+        
+        .result-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .result-bar {
+            height: 30px;
+            background-color: #e0e6ed;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .result-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border-radius: 15px;
+            width: 0%;
+            transition: width 1s ease;
+        }
+        
+        .result-percentage {
+            font-weight: 600;
+            color: #6a11cb;
+        }
+        
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .share-poll {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .share-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background-color: #f8f9fa;
+            color: #333;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .share-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .empty-state i {
+            font-size: 5rem;
+            color: #e0e6ed;
+            margin-bottom: 20px;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .polls-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-poll"></i>
+                    <h1>Глобальные опросы</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link active" data-tab="home">Главная</a></li>
+                        <li><a href="#" class="nav-link" data-tab="create">Создать опрос</a></li>
+                        <li><a href="#" class="nav-link" data-tab="polls">Все опросы</a></li>
+                        <li><a href="#" class="nav-link" data-tab="stats">Статистика</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container main-content">
+        <!-- Главная страница -->
+        <div class="tab-content active" id="home">
+            <h2 class="page-title">Добро пожаловать на платформу глобальных опросов!</h2>
+            <p class="description">Создавайте опросы на любые темы, делитесь ими со всем миром и получайте статистику в реальном времени. Участвуйте в опросах других пользователей и узнавайте мнение людей со всей планеты.</p>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-polls-count">0</div>
+                    <div class="stat-label">Создано опросов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="total-votes-count">0</div>
+                    <div class="stat-label">Всего голосов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="active-polls-count">0</div>
+                    <div class="stat-label">Активных опросов</div>
+                </div>
+            </div>
+            
+            <div class="poll-form">
+                <h3>Быстрый опрос</h3>
+                <div class="form-group">
+                    <label for="quick-question">Вопрос:</label>
+                    <input type="text" id="quick-question" class="form-control" placeholder="Например: Какой ваш любимый цвет?">
+                </div>
+                <div class="form-group">
+                    <label>Варианты ответов:</label>
+                    <div class="option-input">
+                        <input type="text" class="form-control quick-option" placeholder="Первый вариант">
+                    </div>
+                    <div class="option-input">
+                        <input type="text" class="form-control quick-option" placeholder="Второй вариант">
+                    </div>
+                    <div class="option-input">
+                        <input type="text" class="form-control quick-option" placeholder="Третий вариант">
+                        <button class="btn btn-secondary btn-small" id="add-option-btn">+</button>
+                    </div>
+                </div>
+                <button class="btn" id="create-quick-poll">Создать быстрый опрос</button>
+            </div>
+            
+            <h3>Последние опросы</h3>
+            <div class="polls-list" id="recent-polls">
+                <!-- Последние опросы будут загружены здесь -->
+            </div>
+        </div>
+
+        <!-- Создание опроса -->
+        <div class="tab-content" id="create">
+            <h2 class="page-title">Создать новый опрос</h2>
+            <p class="description">Заполните форму ниже, чтобы создать глобальный опрос, в котором смогут участвовать люди со всего мира.</p>
+            
+            <div class="poll-form">
+                <div class="form-group">
+                    <label for="poll-title">Название опроса:</label>
+                    <input type="text" id="poll-title" class="form-control" placeholder="Введите название опроса">
+                </div>
+                <div class="form-group">
+                    <label for="poll-question">Вопрос:</label>
+                    <input type="text" id="poll-question" class="form-control" placeholder="Введите вопрос">
+                </div>
+                <div class="form-group">
+                    <label for="poll-author">Ваше имя (необязательно):</label>
+                    <input type="text" id="poll-author" class="form-control" placeholder="Имя автора">
+                </div>
+                <div class="form-group">
+                    <label>Варианты ответов:</label>
+                    <div id="options-container">
+                        <div class="option-input">
+                            <input type="text" class="form-control poll-option" placeholder="Вариант ответа 1">
+                        </div>
+                        <div class="option-input">
+                            <input type="text" class="form-control poll-option" placeholder="Вариант ответа 2">
+                        </div>
+                        <div class="option-input">
+                            <input type="text" class="form-control poll-option" placeholder="Вариант ответа 3">
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" id="add-more-options">Добавить вариант</button>
+                </div>
+                <button class="btn" id="create-poll-btn">Создать опрос</button>
+            </div>
+        </div>
+
+        <!-- Все опросы -->
+        <div class="tab-content" id="polls">
+            <h2 class="page-title">Все глобальные опросы</h2>
+            <p class="description">Ниже представлены все созданные опросы. Вы можете участвовать в любом из них и видеть результаты в реальном времени.</p>
+            
+            <div class="polls-list" id="all-polls">
+                <!-- Все опросы будут загружены здесь -->
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="tab-content" id="stats">
+            <h2 class="page-title">Статистика платформы</h2>
+            <p class="description">Здесь вы можете увидеть общую статистику по всем созданным опросам и голосам.</p>
+            
+            <div class="results-container">
+                <h3>Самые популярные опросы</h3>
+                <div id="popular-polls">
+                    <!-- Самые популярные опросы будут загружены здесь -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>Платформа глобальных опросов &copy; 2023</p>
+                <p>Создавайте опросы и узнавайте мнение людей со всего мира!</p>
+                <div class="share-poll">
+                    <a href="#" class="share-btn">
+                        <i class="fab fa-twitter"></i> Поделиться в Twitter
+                    </a>
+                    <a href="#" class="share-btn">
+                        <i class="fab fa-facebook"></i> Поделиться в Facebook
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Инициализация переменных и данных
+        let polls = JSON.parse(localStorage.getItem('globalPolls')) || [];
+        let votes = JSON.parse(localStorage.getItem('pollVotes')) || {};
+        
+        // Инициализация демо-данных, если нет сохраненных
+        if (polls.length === 0) {
+            polls = [
+                {
+                    id: 1,
+                    title: "Любимый сезон года",
+                    question: "Какой ваш любимый сезон года?",
+                    author: "Администратор",
+                    options: ["Весна", "Лето", "Осень", "Зима"],
+                    votes: [15, 25, 10, 20],
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    title: "Предпочтительный источник новостей",
+                    question: "Откуда вы чаще всего получаете новости?",
+                    author: "Исследователь",
+                    options: ["Социальные сети", "Телевидение", "Новостные сайты", "Печатные издания", "Радио"],
+                    votes: [45, 30, 40, 10, 5],
+                    createdAt: new Date(Date.now() - 86400000).toISOString() // Вчера
+                },
+                {
+                    id: 3,
+                    title: "Любимый жанр кино",
+                    question: "Какой жанр кино вы предпочитаете?",
+                    author: "Киноман",
+                    options: ["Комедия", "Драма", "Боевик", "Фантастика", "Ужасы", "Документальное"],
+                    votes: [35, 25, 30, 40, 15, 10],
+                    createdAt: new Date(Date.now() - 172800000).toISOString() // Позавчера
+                }
+            ];
+            localStorage.setItem('globalPolls', JSON.stringify(polls));
+        }
+        
+        // Инициализация votes, если нет сохраненных
+        if (Object.keys(votes).length === 0) {
+            // Генерируем случайные голоса для демо-данных
+            for (let poll of polls) {
+                votes[poll.id] = {};
+            }
+            localStorage.setItem('pollVotes', JSON.stringify(votes));
+        }
+        
+        // DOM элементы
+        const tabContents = document.querySelectorAll('.tab-content');
+        const navLinks = document.querySelectorAll('.nav-link');
+        
+        // Функции для работы с вкладками
+        function switchTab(tabId) {
+            // Скрыть все вкладки
+            tabContents.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Показать выбранную вкладку
+            document.getElementById(tabId).classList.add('active');
+            
+            // Обновить активную ссылку в навигации
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-tab') === tabId) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Загрузить данные для вкладки
+            if (tabId === 'home') {
+                loadHomeData();
+            } else if (tabId === 'polls') {
+                loadAllPolls();
+            } else if (tabId === 'stats') {
+                loadStats();
+            }
+        }
+        
+        // Навигация по вкладкам
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tabId = this.getAttribute('data-tab');
+                switchTab(tabId);
+            });
+        });
+        
+        // Загрузка данных для главной страницы
+        function loadHomeData() {
+            updateStats();
+            loadRecentPolls();
+        }
+        
+        // Обновление статистики
+        function updateStats() {
+            const totalPolls = polls.length;
+            const totalVotes = polls.reduce((sum, poll) => sum + poll.votes.reduce((s, v) => s + v, 0), 0);
+            const activePolls = polls.filter(poll => {
+                const createdDate = new Date(poll.createdAt);
+                const daysSinceCreation = (Date.now() - createdDate.getTime()) / (1000 * 60 * 60 * 24);
+                return daysSinceCreation <= 30; // Считаем активными опросы созданные за последние 30 дней
+            }).length;
+            
+            document.getElementById('total-polls-count').textContent = totalPolls;
+            document.getElementById('total-votes-count').textContent = totalVotes;
+            document.getElementById('active-polls-count').textContent = activePolls;
+        }
+        
+        // Загрузка последних опросов
+        function loadRecentPolls() {
+            const recentPollsContainer = document.getElementById('recent-polls');
+            recentPollsContainer.innerHTML = '';
+            
+            // Сортируем опросы по дате создания (новые первые)
+            const sortedPolls = [...polls].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            // Берем последние 4 опроса
+            const recentPolls = sortedPolls.slice(0, 4);
+            
+            if (recentPolls.length === 0) {
+                recentPollsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-poll"></i>
+                        <h3>Пока нет созданных опросов</h3>
+                        <p>Будьте первым, кто создаст глобальный опрос!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            recentPolls.forEach(poll => {
+                const pollCard = createPollCard(poll, true);
+                recentPollsContainer.appendChild(pollCard);
+            });
+        }
+        
+        // Загрузка всех опросов
+        function loadAllPolls() {
+            const allPollsContainer = document.getElementById('all-polls');
+            allPollsContainer.innerHTML = '';
+            
+            if (polls.length === 0) {
+                allPollsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-poll"></i>
+                        <h3>Пока нет созданных опросов</h3>
+                        <p>Создайте первый опрос, нажав на вкладку "Создать опрос"</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Сортируем опросы по дате создания (новые первые)
+            const sortedPolls = [...polls].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            sortedPolls.forEach(poll => {
+                const pollCard = createPollCard(poll, false);
+                allPollsContainer.appendChild(pollCard);
+            });
+        }
+        
+        // Создание карточки опроса
+        function createPollCard(poll, isHomePage) {
+            const pollCard = document.createElement('div');
+            pollCard.className = 'poll-card';
+            pollCard.dataset.id = poll.id;
+            
+            // Проверяем, голосовал ли уже пользователь за этот опрос
+            const userVoted = votes[poll.id] && votes[poll.id].voted === true;
+            const userVoteIndex = votes[poll.id] ? votes[poll.id].optionIndex : -1;
+            
+            // Создаем HTML для вариантов ответов
+            let optionsHTML = '';
+            poll.options.forEach((option, index) => {
+                const voteCount = poll.votes[index] || 0;
+                const totalVotes = poll.votes.reduce((sum, v) => sum + v, 0);
+                const percentage = totalVotes > 0 ? Math.round((voteCount / totalVotes) * 100) : 0;
+                
+                if (userVoted || isHomePage) {
+                    // Показываем результаты
+                    optionsHTML += `
+                        <div class="result-item">
+                            <div class="result-label">
+                                <span>${option}</span>
+                                <span class="result-percentage">${percentage}% (${voteCount})</span>
+                            </div>
+                            <div class="result-bar">
+                                <div class="result-fill" style="width: ${percentage}%"></div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Показываем варианты для голосования
+                    const selectedClass = userVoteIndex === index ? 'selected' : '';
+                    optionsHTML += `
+                        <div class="poll-option ${selectedClass}" data-index="${index}">
+                            ${option}
+                        </div>
+                    `;
+                }
+            });
+            
+            const totalVotes = poll.votes.reduce((sum, v) => sum + v, 0);
+            
+            pollCard.innerHTML = `
+                <div class="poll-header">
+                    <h3 class="poll-title">${poll.title}</h3>
+                    <p class="poll-author">Автор: ${poll.author || 'Аноним'}</p>
+                </div>
+                <div class="poll-body">
+                    <p class="poll-question">${poll.question}</p>
+                    <div class="poll-options">
+                        ${optionsHTML}
+                    </div>
+                </div>
+                <div class="poll-footer">
+                    <div class="poll-votes">Всего голосов: ${totalVotes}</div>
+                    ${!userVoted && !isHomePage ? '<button class="btn btn-small vote-btn">Голосовать</button>' : ''}
+                </div>
+            `;
+            
+            // Добавляем обработчики событий, если это не главная страница
+            if (!isHomePage && !userVoted) {
+                const optionElements = pollCard.querySelectorAll('.poll-option');
+                optionElements.forEach(option => {
+                    option.addEventListener('click', function() {
+                        // Снимаем выделение со всех вариантов
+                        optionElements.forEach(opt => opt.classList.remove('selected'));
+                        // Выделяем выбранный вариант
+                        this.classList.add('selected');
+                    });
+                });
+                
+                // Обработчик кнопки голосования
+                const voteBtn = pollCard.querySelector('.vote-btn');
+                voteBtn.addEventListener('click', function() {
+                    const selectedOption = pollCard.querySelector('.poll-option.selected');
+                    if (selectedOption) {
+                        const optionIndex = parseInt(selectedOption.dataset.index);
+                        voteForPoll(poll.id, optionIndex);
+                        // Перезагружаем все опросы
+                        loadAllPolls();
+                    } else {
+                        alert('Пожалуйста, выберите вариант ответа!');
+                    }
+                });
+            }
+            
+            return pollCard;
+        }
+        
+        // Голосование за опрос
+        function voteForPoll(pollId, optionIndex) {
+            // Находим опрос
+            const pollIndex = polls.findIndex(poll => poll.id == pollId);
+            if (pollIndex === -1) return;
+            
+            // Увеличиваем счетчик голосов
+            polls[pollIndex].votes[optionIndex]++;
+            
+            // Сохраняем информацию о голосовании
+            votes[pollId] = {
+                voted: true,
+                optionIndex: optionIndex
+            };
+            
+            // Сохраняем в localStorage
+            localStorage.setItem('globalPolls', JSON.stringify(polls));
+            localStorage.setItem('pollVotes', JSON.stringify(votes));
+            
+            // Показываем сообщение об успешном голосовании
+            alert('Спасибо за ваш голос!');
+        }
+        
+        // Создание быстрого опроса
+        document.getElementById('create-quick-poll').addEventListener('click', function() {
+            const question = document.getElementById('quick-question').value.trim();
+            const optionInputs = document.querySelectorAll('.quick-option');
+            const options = Array.from(optionInputs)
+                .map(input => input.value.trim())
+                .filter(value => value !== '');
+            
+            if (!question) {
+                alert('Пожалуйста, введите вопрос!');
+                return;
+            }
+            
+            if (options.length < 2) {
+                alert('Пожалуйста, добавьте хотя бы два варианта ответа!');
+                return;
+            }
+            
+            // Создаем новый опрос
+            const newPoll = {
+                id: Date.now(), // Используем timestamp как ID
+                title: question.length > 30 ? question.substring(0, 30) + '...' : question,
+                question: question,
+                author: document.getElementById('poll-author').value.trim() || 'Аноним',
+                options: options,
+                votes: new Array(options.length).fill(0),
+                createdAt: new Date().toISOString()
+            };
+            
+            // Добавляем опрос в массив
+            polls.push(newPoll);
+            
+            // Инициализируем голоса для этого опроса
+            votes[newPoll.id] = {};
+            
+            // Сохраняем в localStorage
+            localStorage.setItem('globalPolls', JSON.stringify(polls));
+            localStorage.setItem('pollVotes', JSON.stringify(votes));
+            
+            // Очищаем форму
+            document.getElementById('quick-question').value = '';
+            optionInputs.forEach(input => input.value = '');
+            
+            // Переходим на вкладку со всеми опросами
+            switchTab('polls');
+            
+            // Показываем сообщение об успешном создании
+            alert('Опрос успешно создан!');
+        });
+        
+        // Добавление дополнительного варианта в быстрый опрос
+        document.getElementById('add-option-btn').addEventListener('click', function() {
+            const optionInputsContainer = document.querySelector('.poll-form .form-group:nth-child(2)');
+            const newOptionInput = document.createElement('div');
+            newOptionInput.className = 'option-input';
+            newOptionInput.innerHTML = `
+                <input type="text" class="form-control quick-option" placeholder="Дополнительный вариант">
+                <button class="btn btn-secondary btn-small remove-option-btn">-</button>
+            `;
+            
+            // Вставляем перед кнопкой добавления
+            optionInputsContainer.insertBefore(newOptionInput, this.parentNode.parentNode);
+            
+            // Добавляем обработчик для кнопки удаления
+            newOptionInput.querySelector('.remove-option-btn').addEventListener('click', function() {
+                this.parentNode.remove();
+            });
+        });
+        
+        // Создание опроса через полную форму
+        document.getElementById('create-poll-btn').addEventListener('click', function() {
+            const title = document.getElementById('poll-title').value.trim();
+            const question = document.getElementById('poll-question').value.trim();
+            const author = document.getElementById('poll-author').value.trim();
+            const optionInputs = document.querySelectorAll('.poll-option');
+            const options = Array.from(optionInputs)
+                .map(input => input.value.trim())
+                .filter(value => value !== '');
+            
+            if (!title) {
+                alert('Пожалуйста, введите название опроса!');
+                return;
+            }
+            
+            if (!question) {
+                alert('Пожалуйста, введите вопрос!');
+                return;
+            }
+            
+            if (options.length < 2) {
+                alert('Пожалуйста, добавьте хотя бы два варианта ответа!');
+                return;
+            }
+            
+            // Создаем новый опрос
+            const newPoll = {
+                id: Date.now(), // Используем timestamp как ID
+                title: title,
+                question: question,
+                author: author || 'Аноним',
+                options: options,
+                votes: new Array(options.length).fill(0),
+                createdAt: new Date().toISOString()
+            };
+            
+            // Добавляем опрос в массив
+            polls.push(newPoll);
+            
+            // Инициализируем голоса для этого опроса
+            votes[newPoll.id] = {};
+            
+            // Сохраняем в localStorage
+            localStorage.setItem('globalPolls', JSON.stringify(polls));
+            localStorage.setItem('pollVotes', JSON.stringify(votes));
+            
+            // Очищаем форму
+            document.getElementById('poll-title').value = '';
+            document.getElementById('poll-question').value = '';
+            document.getElementById('poll-author').value = '';
+            optionInputs.forEach(input => input.value = '');
+            
+            // Переходим на вкладку со всеми опросами
+            switchTab('polls');
+            
+            // Показываем сообщение об успешном создании
+            alert('Опрос успешно создан!');
+        });
+        
+        // Добавление дополнительных вариантов в полной форме
+        document.getElementById('add-more-options').addEventListener('click', function() {
+            const optionsContainer = document.getElementById('options-container');
+            const optionCount = optionsContainer.children.length;
+            
+            const newOptionInput = document.createElement('div');
+            newOptionInput.className = 'option-input';
+            newOptionInput.innerHTML = `
+                <input type="text" class="form-control poll-option" placeholder="Вариант ответа ${optionCount + 1}">
+                <button class="btn btn-secondary btn-small remove-option-btn">-</button>
+            `;
+            
+            optionsContainer.appendChild(newOptionInput);
+            
+            // Добавляем обработчик для кнопки удаления
+            newOptionInput.querySelector('.remove-option-btn').addEventListener('click', function() {
+                if (optionsContainer.children.length > 2) {
+                    this.parentNode.remove();
+                } else {
+                    alert('Должно быть хотя бы два варианта ответа!');
+                }
+            });
+        });
+        
+        // Загрузка статистики
+        function loadStats() {
+            // Обновляем общую статистику
+            updateStats();
+            
+            // Загружаем самые популярные опросы
+            loadPopularPolls();
+        }
+        
+        // Загрузка самых популярных опросов
+        function loadPopularPolls() {
+            const popularPollsContainer = document.getElementById('popular-polls');
+            popularPollsContainer.innerHTML = '';
+            
+            if (polls.length === 0) {
+                popularPollsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-poll"></i>
+                        <h3>Пока нет созданных опросов</h3>
+                        <p>Создайте первый опрос, чтобы увидеть статистику!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Сортируем опросы по количеству голосов (по убыванию)
+            const sortedPolls = [...polls].sort((a, b) => {
+                const totalVotesA = a.votes.reduce((sum, v) => sum + v, 0);
+                const totalVotesB = b.votes.reduce((sum, v) => sum + v, 0);
+                return totalVotesB - totalVotesA;
+            });
+            
+            // Берем топ-3 опроса
+            const topPolls = sortedPolls.slice(0, 3);
+            
+            topPolls.forEach((poll, index) => {
+                const totalVotes = poll.votes.reduce((sum, v) => sum + v, 0);
+                const maxVotes = Math.max(...poll.votes);
+                const maxIndex = poll.votes.indexOf(maxVotes);
+                const winnerOption = poll.options[maxIndex];
+                
+                const pollStats = document.createElement('div');
+                pollStats.className = 'result-item';
+                pollStats.innerHTML = `
+                    <h4>${index + 1}. ${poll.title}</h4>
+                    <p><strong>Всего голосов:</strong> ${totalVotes}</p>
+                    <p><strong>Победитель:</strong> ${winnerOption} (${maxVotes} голосов)</p>
+                `;
+                
+                popularPollsContainer.appendChild(pollStats);
+            });
+        }
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Загружаем данные для главной страницы
+            loadHomeData();
+            
+            // Добавляем обработчики для кнопок удаления вариантов ответов
+            document.querySelectorAll('.remove-option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const optionsContainer = document.getElementById('options-container');
+                    if (optionsContainer.children.length > 2) {
+                        this.parentNode.remove();
+                    } else {
+                        alert('Должно быть хотя бы два варианта ответа!');
+                    }
+                });
+            });
+            
+            // Инициализируем кнопки поделиться
+            document.querySelectorAll('.share-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    alert('Функция "Поделиться" работает в демонстрационном режиме. В реальном приложении здесь была бы интеграция с социальными сетями.');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
